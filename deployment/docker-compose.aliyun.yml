@@ -1,0 +1,56 @@
+# 阿里云A100专用部署配置
+# 针对您的具体环境优化
+
+version: '3.8'
+
+services:
+  # 主实验容器（A100/V100优化）
+  experiments:
+    build: 
+      context: ..
+      dockerfile: deployment/Dockerfile
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - DASHSCOPE_API_KEY_FILE=/run/secrets/dashscope_api_key
+      # 针对V100调整
+      - TORCH_CUDA_ARCH_LIST=7.0
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      - mlflow_runs:/app/mlflow_runs
+      - mlflow_artifacts:/app/mlflow_artifacts
+    command: python experiments/smoke_test.py --track --batch-size 32
+    secrets:
+      - dashscope_api_key
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # MLflow UI服务
+  mlflow:
+    build: 
+      context: ..
+      dockerfile: deployment/Dockerfile
+    ports:
+      # 弹性公网IP绑定
+      - "0.0.0.0:5000:5000"
+    volumes:
+      - mlflow_runs:/app/mlflow_runs
+      - mlflow_artifacts:/app/mlflow_artifacts
+    command: mlflow ui --host 0.0.0.0 --backend-store-uri /app/mlflow_runs --default-artifact-root /app/mlflow_artifacts
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+secrets:
+  dashscope_api_key:
+    file: ./secrets/dashscope_api_key.txt
+
+volumes:
+  mlflow_runs:
+  mlflow_artifacts:
