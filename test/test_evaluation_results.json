@@ -1,0 +1,42 @@
+{
+  "dataset": "scifact",
+  "chunker": "FixedSizeChunker",
+  "alpha": 0.5,
+  "chunk_stats": {
+    "num_chunks": 33459,
+    "avg_length": 238.16366299052572,
+    "std_length": 49.12139855473476,
+    "min_length": 26,
+    "max_length": 256
+  },
+  "ndcg": {
+    "NDCG@1": 0.45,
+    "NDCG@3": 0.53153,
+    "NDCG@5": 0.55465,
+    "NDCG@10": 0.57254
+  },
+  "map": {
+    "MAP@1": 0.43639,
+    "MAP@3": 0.50404,
+    "MAP@5": 0.51884,
+    "MAP@10": 0.52754
+  },
+  "recall": {
+    "Recall@1": 0.43639,
+    "Recall@3": 0.59122,
+    "Recall@5": 0.64733,
+    "Recall@10": 0.69706
+  },
+  "precision": {
+    "P@1": 0.45,
+    "P@3": 0.21222,
+    "P@5": 0.14067,
+    "P@10": 0.077
+  },
+  "mrr": {
+    "MRR@1": 0.45,
+    "MRR@3": 0.51889,
+    "MRR@5": 0.53089,
+    "MRR@10": 0.5377
+  }
+}

@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 主实验容器
+  experiments:
+    build: 
+      context: ..
+      dockerfile: deployment/Dockerfile
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - DASHSCOPE_API_KEY_FILE=/run/secrets/dashscope_api_key
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      - mlflow_runs:/app/mlflow_runs
+      - mlflow_artifacts:/app/mlflow_artifacts
+    command: python experiments/smoke_test.py
+    secrets:
+      - dashscope_api_key
+    ports:
+      - "6000:6000"  # 可选：用于API访问
+
+  # MLflow UI服务
+  mlflow:
+    build: 
+      context: ..
+      dockerfile: deployment/Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_runs:/app/mlflow_runs
+      - mlflow_artifacts:/app/mlflow_artifacts
+    command: mlflow ui --host 0.0.0.0 --backend-store-uri /app/mlflow_runs --default-artifact-root /app/mlflow_artifacts
+
+secrets:
+  dashscope_api_key:
+    file: ./secrets/dashscope_api_key.txt
+
+volumes:
+  mlflow_runs:
+  mlflow_artifacts:

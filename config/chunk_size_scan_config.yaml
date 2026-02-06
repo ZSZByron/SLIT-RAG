@@ -1,0 +1,48 @@
+# Chunk Size单维扫描配置
+# 阶段2：在小规模测试中扫描chunk_size，识别合理范围
+
+# 切分器参数（重点扫描chunk_size）
+chunkers:
+  fixed_size:
+    chunk_size: [128, 256, 384, 512, 640, 768, 896, 1024, 1280, 1536]
+    chunk_overlap: [0.1, 0.2]  # 简化overlap扫描
+  
+  recursive:
+    chunk_size: [256, 384, 512, 640, 768, 896, 1024]  # 递归切分通常需要更大的块
+    chunk_overlap: [0.2]
+    separators: ["\n\n", "\n", " ", ""]
+
+# 嵌入模型配置
+embeddings:
+  models:
+    - "qwen3-embedding-4b"
+    - "text-embedding-v2"
+  batch_size: [64]
+  normalize: [true]
+
+# 混合检索参数
+hybrid:
+  alpha: [0.5]  # 固定alpha，专注chunk_size
+
+# 数据集配置
+datasets:
+  screening: "scifact"     # 筛选阶段（小）
+  validation: "scidocs"    # 验证阶段（中）
+
+# 性能阈值
+thresholds:
+  # NDCG@10低于此值的配置将被标记为"性能差"
+  performance_threshold: 0.48  # 宽松阈值，避免过早淘汰
+  # NDCG@10高于此值的配置被认为是"优秀"
+  excellent_threshold: 0.52
+
+# 并行配置
+parallel:
+  max_concurrent_experiments: 4  # 保守并发，避免API限流
+  gpu_batch_size: 64            # A100可用大batch，但API有限流
+
+# 实验配置
+experiment:
+  output_dir: "./results/chunk_size_scan"
+  save_embeddings: false  # 节省存储
+  verbose: true

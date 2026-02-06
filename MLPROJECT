@@ -1,0 +1,45 @@
+name: chunking_validator
+
+docker_env:
+  image: python:3.9-slim
+
+entry_points:
+  main:
+    command: "python experiments/smoke_test.py"
+    parameters:
+      config: {type: string, default: "config/smoke_test_config.yaml"}
+      output: {type: string, default: "results/smoke_test"}
+      mlflow-uri: {type: string, default: "./mlflow_runs"}
+      track: {type: boolean, default: false}
+      model: {type: string, default: "qwen3-embedding-4b"}
+  
+  chunk_size_scan:
+    command: "python experiments/chunk_size_scan.py"
+    parameters:
+      config: {type: string, default: "config/chunk_size_scan_config.yaml"}
+      output: {type: string, default: "results/chunk_size_scan"}
+      mlflow-uri: {type: string, default: "./mlflow_runs"}
+      track: {type: boolean, default: true}
+      model: {type: string, default: "qwen3-embedding-4b"}
+      dataset: {type: string, default: "scifact"}
+  
+  fine_tuning:
+    command: "python experiments/fine_tuning.py"
+    parameters:
+      config: {type: string, default: "config/fine_tuning_config.yaml"}
+      output: {type: string, default: "results/fine_tuning"}
+      mlflow-uri: {type: string, default: "./mlflow_runs"}
+      track: {type: boolean, default: true}
+      model: {type: string, default: "qwen3-embedding-4b"}
+      dataset: {type: string, default: "scidocs"}
+
+conda_env:
+  name: chunking-validator
+  channels:
+    - conda-forge
+    - pytorch
+  dependencies:
+    - python=3.9
+    - pip
+    - pip:
+      - -r requirements.txt

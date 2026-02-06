@@ -1,0 +1,34 @@
+# Text Chunking Validator - Minimal Conda Environment
+# 仅包含运行原型所需的核心依赖
+#
+# 创建命令：
+#   conda env create -f environment-minimal.yml
+#   conda activate chunking-validator
+#
+# 安装时间: 约2-5分钟
+# 磁盘占用: 约500MB
+
+name: chunking-validator
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  # Python版本
+  - python=3.9
+
+  # 核心依赖（从conda安装）
+  - pip>=23.0
+  - numpy>=1.24.0
+  - tqdm>=4.65.0
+
+  # 开发和测试工具
+  - pytest>=7.4.0
+
+  # 从pip安装的包（核心功能）
+  - pip:
+    # 注意：以下包需要从pip安装，因为conda中的版本较旧或不可用
+    - langchain>=0.1.0
+    - sentence-transformers>=2.2.0
+    - beir>=2.0.0
+    - rank-bm25>=0.2.2
