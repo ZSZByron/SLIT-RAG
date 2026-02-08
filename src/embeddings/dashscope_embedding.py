@@ -18,19 +18,19 @@ class DashScopeEmbedding(BaseEmbedding):
             model_name="qwen3-embedding-4b",
             dimension=1024,  # Qwen3 4B参数
             max_sequence_length=2048,
-            batch_size=32  # A100可用64-128
+            batch_size=6   # 2核CPU优化值
         ),
         "text-embedding-v2": EmbeddingConfig(
             model_name="text-embedding-v2",
             dimension=768,    # 通用文本嵌入
             max_sequence_length=2048,
-            batch_size=64
+            batch_size=8
         ),
         "text-embedding-v1": EmbeddingConfig(
             model_name="text-embedding-v1",
             dimension=512,    # v1版本
             max_sequence_length=2048,
-            batch_size=64
+            batch_size=8
         ),
     }
     
@@ -42,7 +42,7 @@ class DashScopeEmbedding(BaseEmbedding):
         Args:
             model_name: 模型名称
             api_key: DashScope API密钥
-            batch_size: 批处理大小（A100可用64-128）
+            batch_size: 批处理大小（2核CPU，8GB内存优化值）
             max_retries: 最大重试次数
         """
         # 验证模型名称

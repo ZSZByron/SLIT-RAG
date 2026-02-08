@@ -17,7 +17,7 @@ embeddings:
   models:
     - "qwen3-embedding-4b"
     - "text-embedding-v2"
-  batch_size: [64]
+  batch_size: [6]  # 8GB内存限制
   normalize: [true]
 
 # 混合检索参数
@@ -38,8 +38,8 @@ thresholds:
 
 # 并行配置
 parallel:
-  max_concurrent_experiments: 4  # 保守并发，避免API限流
-  gpu_batch_size: 64            # A100可用大batch，但API有限流
+  max_concurrent_experiments: 1  # 2核CPU顺序执行，避免内存耗尽
+  cpu_batch_size: 6             # 2核CPU优化值
 
 # 实验配置
 experiment:

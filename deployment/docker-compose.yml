@@ -6,9 +6,7 @@ services:
     build: 
       context: ..
       dockerfile: deployment/Dockerfile
-    runtime: nvidia
     environment:
-      - NVIDIA_VISIBLE_DEVICES=all
       - DASHSCOPE_API_KEY_FILE=/run/secrets/dashscope_api_key
     volumes:
       - ./data:/app/data
@@ -20,6 +18,14 @@ services:
       - dashscope_api_key
     ports:
       - "6000:6000"  # 可选：用于API访问
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'      # 限制使用2核
+          memory: 7G       # 限制7GB（留1GB给系统）
+        reservations:
+          cpus: '1.0'
+          memory: 4G
 
   # MLflow UI服务
   mlflow:

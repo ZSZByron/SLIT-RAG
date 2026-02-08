@@ -1,8 +1,8 @@
-# A100优化的CUDA 11.8镜像
-FROM nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04
+# CPU优化镜像 (2核8GB)
+FROM python:3.9-slim
 
 LABEL maintainer="ZSZByron <zszbyron@example.com>"
-LABEL description="Text Chunking Validator - A100 Optimized for Aliyun"
+LABEL description="Text Chunking Validator - CPU Optimized (2 vCPU, 8GB RAM)"
 
 # 设置环境变量
 ENV PYTHONUNBUFFERED=1 \
@@ -12,8 +12,6 @@ ENV PYTHONUNBUFFERED=1 \
 
 # 安装系统依赖
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3.9 \
-    python3-pip \
     git \
     curl \
     && rm -rf /var/lib/apt/lists/*
@@ -21,8 +19,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 升级pip
 RUN pip3 install --upgrade pip
 
-# 安装PyTorch with CUDA 11.8 (A100优化)
-RUN pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+# 安装PyTorch CPU版本 (2核8GB优化)
+RUN pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
 # 复制requirements
 COPY requirements.txt .
